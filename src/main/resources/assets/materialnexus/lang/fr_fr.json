@@ -537,5 +537,22 @@
   "screen.materialnexus.shortcuts.8.what": "fermer le panneau latéral, puis l’écran",
   "screen.materialnexus.settings.font": "Police",
   "screen.materialnexus.settings.font.game": "Celle du jeu",
-  "screen.materialnexus.settings.font.smooth": "Lisse"
+  "screen.materialnexus.settings.font.smooth": "Lisse",
+  "screen.materialnexus.effect.ore_feature_replace": "feature %1$s : place le minerai gardé au lieu de %2$s",
+  "screen.materialnexus.effect.ore_feature_remove": "feature %1$s (%2$s) : n'est plus générée",
+  "screen.materialnexus.effect.ore_feature_left": "la feature %1$s place aussi d'autres blocs : laissée telle quelle, %2$s est toujours généré",
+  "screen.materialnexus.effect.ore_feature_invalid": "feature %1$s non réécrite pour %2$s : le jeu ne sait pas la lire",
+  "screen.materialnexus.effect.ore_feature_not_found": "%s : aucun fichier de feature ne le place (généré par du code ou la config d'un mod) : laissé tel quel",
+  "screen.materialnexus.group.ore_feature_replace": "Génération de minerai remplacée, au prochain chargement du monde, dans les nouveaux chunks (%s)",
+  "screen.materialnexus.group.ore_feature_remove": "Génération de minerai retirée, au prochain chargement du monde, dans les nouveaux chunks (%s)",
+  "screen.materialnexus.group.ore_feature_left": "Features de minerai laissées telles quelles (%s)",
+  "screen.materialnexus.group.ore_feature_invalid": "Features de minerai illisibles par le jeu (%s)",
+  "screen.materialnexus.group.ore_feature_not_found": "Minerais qu'aucun fichier de feature ne place (%s)",
+  "screen.materialnexus.presets.field.ore_generation": "Génération des minerais",
+  "screen.materialnexus.presets.field.ore_generation.desc": "Une fois un minerai unifié : garder sa génération, remplacer les autres minerais par celui gardé (même quantité de minerai), ou les retirer (moins de minerai). * pour tous les matériaux.",
+  "screen.materialnexus.insp.ore_generation": "Génération : %s",
+  "screen.materialnexus.insp.ore_generation.tooltip": "Cliquer pour changer. Garder : le monde n'est pas touché, les minerais minés sont toujours convertis. Remplacer : les autres minerais sont générés comme celui gardé, même quantité de minerai. Retirer : les autres minerais ne sont plus générés, moins de minerai. Au prochain chargement du monde, dans les nouveaux chunks.",
+  "materialnexus.ore_generation.keep": "garder",
+  "materialnexus.ore_generation.replace": "remplacer",
+  "materialnexus.ore_generation.remove": "retirer"
 }

@@ -93,7 +93,7 @@ public final class PolicyFiles {
     private record GlobalPolicy(List<String> modPriority, List<String> exclude, List<String> conversionRecipes,
                                 Map<String, String> almostUnified, Map<FormId, ProcessRules.Rule> processes, List<ResourceLocation> notSame,
                                 boolean addMissingTags, Map<String, ResolutionPolicy.TagEdit> tagEdits, List<ResourceLocation> same,
-                                List<ResourceLocation> disabledRecipes) {
+                                List<ResourceLocation> disabledRecipes, Map<String, String> oreGeneration) {
         static final Codec<GlobalPolicy> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.STRING.listOf().optionalFieldOf("mod_priority", List.of()).forGetter(GlobalPolicy::modPriority),
                 Codec.STRING.listOf().optionalFieldOf("exclude", List.of()).forGetter(GlobalPolicy::exclude),
@@ -104,7 +104,8 @@ public final class PolicyFiles {
                 Codec.BOOL.optionalFieldOf("add_missing_tags", false).forGetter(GlobalPolicy::addMissingTags),
                 Codec.unboundedMap(Codec.STRING, TAG_EDIT).optionalFieldOf("tag_edits", Map.of()).forGetter(GlobalPolicy::tagEdits),
                 ResourceLocation.CODEC.listOf().optionalFieldOf("same", List.of()).forGetter(GlobalPolicy::same),
-                ResourceLocation.CODEC.listOf().optionalFieldOf("disabled_recipes", List.of()).forGetter(GlobalPolicy::disabledRecipes)
+                ResourceLocation.CODEC.listOf().optionalFieldOf("disabled_recipes", List.of()).forGetter(GlobalPolicy::disabledRecipes),
+                Codec.unboundedMap(Codec.STRING, Codec.STRING).optionalFieldOf("ore_generation", Map.of()).forGetter(GlobalPolicy::oreGeneration)
         ).apply(i, GlobalPolicy::new));
     }
 
@@ -193,7 +194,7 @@ public final class PolicyFiles {
         return new ResolutionPolicy(globalPolicy.modPriority(), materialPriority, formPriority, explicit, excludedMaterials, excludedForms,
                 conversionForms, almostUnified(globalPolicy.almostUnified()), new ProcessRules(globalPolicy.processes(), processOverrides),
                 new HashSet<>(globalPolicy.notSame()), globalPolicy.addMissingTags(), tagEdits(globalPolicy.tagEdits()), new HashSet<>(globalPolicy.same()),
-                new HashSet<>(globalPolicy.disabledRecipes()));
+                new HashSet<>(globalPolicy.disabledRecipes()), dev.drimoz.materialnexus.core.policy.OreGeneration.parse(globalPolicy.oreGeneration(), GLOBAL_FILE));
     }
 
     private static <T> T decode(Codec<T> codec, JsonElement json, String file) {
