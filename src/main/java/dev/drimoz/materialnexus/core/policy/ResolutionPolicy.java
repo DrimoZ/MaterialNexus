@@ -17,6 +17,7 @@ import java.util.Set;
  * {@code same}: items the player says are the same after all, whatever their name or mod suggests (MNX-086).
  * {@code addMissingTags}: items known as a form but missing its convention tag get it on Apply (MNX-078, ADR-023).
  * {@code disabledRecipes}: recipes the player removed from the screen (MNX-117), switched off by the generated pack.
+ * {@code oreGeneration}: what ore generation does once an ore is applied (ADR-026).
  */
 public record ResolutionPolicy(
         List<String> globalModPriority,
@@ -32,7 +33,8 @@ public record ResolutionPolicy(
         boolean addMissingTags,
         Map<MaterialForm, TagEdit> tagEdits,
         Set<Identifier> same,
-        Set<Identifier> disabledRecipes) {
+        Set<Identifier> disabledRecipes,
+        OreGeneration oreGeneration) {
     /** MNX-079: items the player adds to or removes from a form's convention tag. */
     public record TagEdit(Set<Identifier> add, Set<Identifier> remove) {
         public TagEdit {
@@ -62,7 +64,7 @@ public record ResolutionPolicy(
                             Set<MaterialId> excludedMaterials, Set<MaterialForm> excludedForms, Set<FormId> conversionRecipeForms,
                             AlmostUnified almostUnified, ProcessRules processes, Set<Identifier> notSame) {
         this(globalModPriority, materialModPriority, formModPriority, explicitProviders, excludedMaterials, excludedForms,
-                conversionRecipeForms, almostUnified, processes, notSame, false, Map.of(), Set.of(), Set.of());
+                conversionRecipeForms, almostUnified, processes, notSame, false, Map.of(), Set.of(), Set.of(), OreGeneration.NONE);
     }
 
     /** Without items marked "not the same" (MNX-050). */
@@ -113,7 +115,7 @@ public record ResolutionPolicy(
     /** This policy with pending process rule edits (MNX-036). */
     public ResolutionPolicy withProcesses(Map<FormId, ProcessRules.Rule> edits) {
         return new ResolutionPolicy(globalModPriority, materialModPriority, formModPriority, explicitProviders,
-                excludedMaterials, excludedForms, conversionRecipeForms, almostUnified, processes.withForms(edits), notSame, addMissingTags, tagEdits, same, disabledRecipes);
+                excludedMaterials, excludedForms, conversionRecipeForms, almostUnified, processes.withForms(edits), notSame, addMissingTags, tagEdits, same, disabledRecipes, oreGeneration);
     }
 
     /** This policy plus extra explicit choices, used to preview pending GUI changes before they are written. */
@@ -122,13 +124,13 @@ public record ResolutionPolicy(
         Map<MaterialForm, Identifier> kept = new HashMap<>(explicitProviders);
         kept.keySet().removeAll(forms);
         return new ResolutionPolicy(globalModPriority, materialModPriority, formModPriority, kept,
-                excludedMaterials, excludedForms, conversionRecipeForms, almostUnified, processes, notSame, addMissingTags, tagEdits, same, disabledRecipes);
+                excludedMaterials, excludedForms, conversionRecipeForms, almostUnified, processes, notSame, addMissingTags, tagEdits, same, disabledRecipes, oreGeneration);
     }
 
     public ResolutionPolicy withExplicit(Map<MaterialForm, Identifier> extra) {
         Map<MaterialForm, Identifier> merged = new HashMap<>(explicitProviders);
         merged.putAll(extra);
         return new ResolutionPolicy(globalModPriority, materialModPriority, formModPriority, merged,
-                excludedMaterials, excludedForms, conversionRecipeForms, almostUnified, processes, notSame, addMissingTags, tagEdits, same, disabledRecipes);
+                excludedMaterials, excludedForms, conversionRecipeForms, almostUnified, processes, notSame, addMissingTags, tagEdits, same, disabledRecipes, oreGeneration);
     }
 }

@@ -215,9 +215,20 @@ public final class GeneratedPack {
     }
 
     private static void add(AddPackFindersEvent event, String id, Path dir, PackType type) {
-        var info = new PackLocationInfo(id, Component.translatable("materialnexus.pack.generated"), PackSource.BUILT_IN, Optional.empty());
+        // A known pack: its registry entries (ore features, biome modifier: ADR-026) are stable, so a world using them is not
+        // flagged "Experimental Settings". None of them is a synced registry, so the client never reads them from its own copy.
+        var known = new net.minecraft.server.packs.repository.KnownPack("materialnexus", id, net.neoforged.fml.ModList.get()
+                .getModContainerById("materialnexus").map(c -> c.getModInfo().getVersion().toString()).orElse("0"));
+        var info = new PackLocationInfo(id, Component.translatable("materialnexus.pack.generated"), PackSource.BUILT_IN, Optional.of(known));
         // Read at each repository reload (MNX-142): a pack rewritten after startup is picked up by the next reload.
         event.addRepositorySource(consumer -> {
+            if (id.equals(PACK_ID)) {
+                // ADR-026: no generated feature may name a block or feature this game lacks, or the world would not load.
+                for (String stale : OreFeatures.pruneStale(dir, net.minecraft.core.registries.BuiltInRegistries.BLOCK::containsKey,
+                        ns -> ns.equals("minecraft") || net.neoforged.fml.ModList.get().isLoaded(ns))) {
+                    LOGGER.warn("Material Nexus dropped {} from the generated pack: it names a block or feature this game does not have (apply again)", stale);
+                }
+            }
             Pack pack = Pack.readMetaAndCreate(info, new PathPackResources.PathResourcesSupplier(dir), type,
                     new PackSelectionConfig(true, Pack.Position.TOP, false));
             if (pack != null) consumer.accept(pack);
