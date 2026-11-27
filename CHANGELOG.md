@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.0
+
+First stable release.
+
+- Ore generation can follow a unified ore. On an ore form, **Generation** is keep (the default: the world is untouched, mined ores are still converted), replace (the other mods' ores generate as the kept one, the same amount of ore) or remove (they stop generating, less ore); `ore_generation` in `global.json` sets it for every material (`*`) or one. The generated pack rewrites the worldgen feature files, or removes their features with a biome modifier: it takes effect at the next world load, in new chunks, and the review lists each feature, and the ores a mod generates by code, which it cannot reach. Checked in game with Thermal tin generating as Mekanism tin, and Thermal silver removed.
+- A generated feature that names a block the game does not have (the kept ore's mod removed after Apply) is dropped before the world loads, instead of stopping it from loading.
+
 ## 0.5.0
 
 - Recipe formats shipped for more mods that have recipe types of their own: Tensura, Extended AE, Energized Power (all its machines), Ars Nouveau, Productive Metalworks, and the missing Mekanism painting and Modern Industrialization quarry and coke oven types. Chosen from the most downloaded technology, magic and equipment mods; a format only acts where its mod is installed.

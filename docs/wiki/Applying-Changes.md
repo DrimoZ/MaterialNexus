@@ -43,7 +43,8 @@ After that:
   the world.
 - **Tooltips** say what an alternative becomes, and which item is kept.
 
-Created items need a restart; everything else is live.
+Created items need a restart. Ore generation follows at the next world load, in chunks generated
+from then on: chunks already made are never changed. Everything else is live.
 
 If another mod fails while the data reloads, the changes are still applied: Material Nexus resends
 the tags and recipes to players, and the chat names the failure.

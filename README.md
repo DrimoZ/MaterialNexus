@@ -32,6 +32,9 @@ you have read the preview and pressed Apply.
 - **Fixes tags, on request.** An item a mod forgot to tag gets its convention tag, and any item can
   be put in or taken out of a form's tag (Shift + right click), so recipes asking for the tag accept
   the right items.
+- **Follows the ore in the world, on request.** Once an ore is unified, the other mods' ores can
+  generate as the kept one (the same amount of ore) or stop generating (less ore), from the next
+  world load, in new chunks.
 - **Undoes anything**: discard pending changes one by one, put saved choices back to default,
   revert the last apply, or restore any of the last 20 applied states.
 

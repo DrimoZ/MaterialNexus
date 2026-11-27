@@ -67,3 +67,9 @@ and `forge:ingots`. The review lists every tag added.
 **One item is tagged as the wrong material (or not tagged at all). Can I fix just that item?**
 Yes. Shift + right click it in its form to take it out of that form's tag; to add an item, type its
 id and the form (`tin/ingot`) in the **Untagged forms** tab. Both apply like any change.
+
+**Can only one kind of copper ore spawn?**
+Yes, on request. Once copper ore is unified, set **Generation** on its ore form (or `ore_generation` in
+`global.json`): **replace** makes the other mods' copper ores generate as the kept one, the same amount of
+ore; **remove** stops them (less ore). It applies from the next world load, in new chunks. Ores a mod places
+by code rather than with a feature file are listed in the review as not covered.
