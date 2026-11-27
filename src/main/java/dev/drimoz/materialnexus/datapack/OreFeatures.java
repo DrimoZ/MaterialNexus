@@ -156,6 +156,47 @@ public final class OreFeatures {
         return "data/" + f.id().getNamespace() + "/worldgen/" + f.folder() + "/" + f.id().getPath() + ".json";
     }
 
+    /**
+     * A generated feature naming a block this game does not have, or a biome modifier naming a feature of a mod that is not
+     * loaded, stops the world from loading (the kept ore's mod removed after Apply, a pack written by another version).
+     * Before the pack is read, such a feature file is deleted, so the pack's own feature applies again, and the biome
+     * modifier keeps only the features it can still name. Returns the pack paths changed.
+     */
+    public static List<String> pruneStale(java.nio.file.Path pack, Predicate<ResourceLocation> blockExists, Predicate<String> namespaceLoaded) {
+        List<String> changed = new ArrayList<>();
+        java.nio.file.Path data = pack.resolve("data");
+        if (!java.nio.file.Files.isDirectory(data)) return changed;
+        try (var walk = java.nio.file.Files.walk(data)) {
+            for (var file : walk.filter(p -> p.toString().endsWith(".json")).toList()) {
+                String rel = pack.relativize(file).toString().replace('\\', '/');
+                boolean feature = rel.contains("/worldgen/" + CONFIGURED + "/") || rel.contains("/worldgen/" + PLACED + "/");
+                if (!feature && !rel.equals(BIOME_MODIFIER)) continue;
+                JsonObject json = JsonParser.parseString(java.nio.file.Files.readString(file)).getAsJsonObject();
+                if (feature) {
+                    if (names(json).stream().map(ResourceLocation::tryParse).allMatch(id -> id != null && blockExists.test(id))) continue;
+                    java.nio.file.Files.delete(file);
+                    changed.add(rel);
+                    continue;
+                }
+                JsonArray kept = new JsonArray();
+                json.getAsJsonArray("features").forEach(f -> {
+                    ResourceLocation id = ResourceLocation.tryParse(f.getAsString());
+                    if (id != null && namespaceLoaded.test(id.getNamespace())) kept.add(f);
+                });
+                if (kept.size() == json.getAsJsonArray("features").size()) continue;
+                if (kept.isEmpty()) java.nio.file.Files.delete(file);
+                else {
+                    json.add("features", kept);
+                    java.nio.file.Files.writeString(file, json.toString());
+                }
+                changed.add(rel);
+            }
+        } catch (java.io.IOException | RuntimeException e) {
+            org.slf4j.LoggerFactory.getLogger(OreFeatures.class).error("Could not check the generated ore features in {}", pack, e);
+        }
+        return changed;
+    }
+
     // ---- server side ----------------------------------------------------------------------------------------
 
     /** The ore swaps of the applied forms whose material does not keep its generation, keyed by alternative block. */
