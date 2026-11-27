@@ -93,6 +93,9 @@ needs operator rights (permission level 2).
   touches them (dropped, in an opened container, at login). Nothing scans the world.
 - **Tags fixed on request**: an item a mod forgot to tag gets its convention tag, and any item can be
   put in or taken out of a form's tag, so recipes asking for the tag accept the right items.
+- **Ore generation follows, on request**: on an ore form, keep it, replace (the other ores generate
+  as the kept one, the same amount of ore) or remove (they stop generating). From the next world load,
+  in new chunks; the world is never scanned.
 - **Recipes of any mod are rewritten**, not only the ones it was told about: the usual keys tell inputs
   from outputs, the game must agree, and an input asks for the form's tag (`c:plates/chromium`) when
   that tag holds only that material, the kept item otherwise. Conditional recipes are read through.
@@ -160,6 +163,9 @@ Needed on the server, and on clients for the screen, the tooltips and created it
 **Does it change my pack on its own?** No. Nothing is unified until you choose and press Apply,
 after the preview.
 
+**Only one copper ore in the world?** Yes, on request: once copper ore is unified, set its generation
+to replace (or remove) on the ore form. New chunks only, from the next world load.
+
 **Can I undo?** Yes: discard what is not applied yet, put choices back to default, revert the last apply,
 or restore an earlier state from the history.
 
@@ -198,9 +204,9 @@ not lift them into another project.
 <!-- End of the pasted description. -->
 
 
-## Release checklist: 0.5.0
+## Release checklist: 1.0.0
 
-- [ ] `main` green: `./gradlew test`, `./gradlew runGameTestServer`, `./gradlew runGameTestServer -Pvanilla`
+- [x] `mc/26.1.2` green: `./gradlew test`, `./gradlew runGameTestServer`, `./gradlew runGameTestServer -Pvanilla`
       (and `-Pau`, `-Pkubejs` when those parts changed).
 - [x] Project avatar: `src/main/resources/logo.png` (from `java tools/GenerateLogo.java`), unchanged since 0.2.0.
 - [ ] Generate the art (see the top of this file) and push it; the description loads it from GitHub.
@@ -208,8 +214,8 @@ not lift them into another project.
 - [ ] Gallery (850 px wide at most): `screen_material.png`, `screen_inspector.png`, `screen_matrix.png`,
       `screen_priority.png`, `screen_preview.png`, `screen_process.png`. The wider ones (`screen_home.png`,
       `screen_triage.png`, `screen_recipes.png`...) are for the description only.
-- [ ] Paste the description (new since 0.4.0: recipes of any mod rewritten, formats for nearly thirty mods).
-- [ ] Upload the jar from `gradlew build` (`build/libs`), release type **Beta**,
-      loader NeoForge, with the `## 0.5.0` section of `CHANGELOG.md`.
+- [ ] Paste the description (new since the last release: ore generation follows the unified ore; first stable release).
+- [ ] Upload the jar from `gradlew build` (`build/libs`), release type **Release**,
+      loader NeoForge, with the `## 1.0.0` section of `CHANGELOG.md`.
 - [ ] Optional dependencies: JEI, EMI, Almost Unified, KubeJS.
-- [ ] Tag `v0.5.0`.
+- [ ] Tag `v1.0.0+26.1.2`.
