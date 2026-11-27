@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.0 (Minecraft 26.1.2)
+
+First stable build for Minecraft 26.1.2 and NeoForge 26.1.2.
+
+- Ore generation can follow a unified ore. On an ore form, **Generation** is keep (the default: the world is untouched, mined ores are still converted), replace (the other mods' ores generate as the kept one, the same amount of ore) or remove (they stop generating, less ore); `ore_generation` in `global.json` sets it for every material (`*`) or one. The generated pack rewrites the worldgen feature files, or removes their features with a biome modifier: it takes effect at the next world load, in new chunks, and the review lists each feature, and the ores a mod generates by code, which it cannot reach. Checked in game with Occultism silver generating as copper, then removed.
+- A generated feature that names a block the game does not have (the kept ore's mod removed after Apply, or a pack applied on 1.21.1) is dropped before the world loads, instead of stopping it from loading.
+- The generated pack is a known pack, so a world using its ore features is not flagged "Experimental Settings".
+
 ## 0.6.0-beta.1 (Minecraft 26.1.2)
 
 First build for Minecraft 26.1.2 and NeoForge 26.1.2 (Java 25). A beta: the 1.21.1 line stays the stable one.

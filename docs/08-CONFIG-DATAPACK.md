@@ -54,6 +54,19 @@ Material definitions shipped by mods or datapacks may also live under `data/<nam
 
 Levels map to ADR-006: `global.mod_priority` < material `mod_priority` < form `mod_priority` < form `preferred_provider`. Policy is re-read on every `/reload`; an invalid file fails the analysis with the file named and leaves the previous snapshot active. Action fields (`rewrite_outputs`, tag modes) arrive with their tickets.
 
+## Ore generation (MNX-146)
+
+```json
+{"ore_generation": {"*": "replace", "zinc": "remove"}}
+```
+
+What world generation does once a material's ore form is applied (ADR-026): `keep` (default), `replace` (the
+worldgen feature files placing an alternative ore are rewritten to place the kept ore of the same ground, written
+to `generated/` under the same id) or `remove` (a `neoforge:remove_features` biome modifier takes out the placed
+features that generate only alternatives). `*` sets every material, a material id one; the inspector of an ore form
+cycles it. It takes effect at the next world load, in new chunks. A generated feature naming a block the game lacks
+is dropped before the pack is read.
+
 ## Missing tags (MNX-078)
 
 `"add_missing_tags": true` in `global.json` (Data view, **Untagged forms** tab, "Add missing tags"): on Apply, items known as a form by name pattern or alias tag but missing the convention tag get it (`c:ingots/tin`, plus `c:ingots` when the pack has it), only where the pack already uses that tag. Preview lists each addition (`tag_add`). Off by default; nothing is added when Almost Unified owns tags (ADR-023).
