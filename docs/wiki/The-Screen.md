@@ -73,6 +73,11 @@ its actions as buttons:
 
 At the foot of the inspector: **See recipes**, and **Back to default** for a saved choice.
 
+On an ore form, **Generation** says what world generation does with the other ores once this one is
+applied: **keep** (the world is untouched; mined ores are still converted), **replace** (they generate
+as the kept ore, the same amount of ore) or **remove** (they stop generating, less ore). Click to change it;
+it takes effect at the next world load, in new chunks.
+
 Faster, without the inspector: **click** an item in the table to keep it, **right click** for "not
 the same", **Shift + right click** to take it out of the tag. A form the material lacks has **Create
 item** when Material Nexus can create it ([Created Items](Created-Items)).
