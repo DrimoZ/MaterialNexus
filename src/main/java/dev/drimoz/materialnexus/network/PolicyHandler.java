@@ -216,6 +216,7 @@ final class PolicyHandler {
                     tag -> items.getTag(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, tag)).map(t -> t.size() > 0).orElse(false)));
         }
         content = PackContent.withDisabledRecipes(content, policy.disabledRecipes(), RecipeSources.removable(server, policy.disabledRecipes(), formats));
+        content = dev.drimoz.materialnexus.datapack.OreFeatures.with(content, server, resolved, policy.oreGeneration());
         return PackContent.withItemConditions(PackContent.withValidRecipes(content, json -> RecipeSources.decodeError(json).isEmpty()), formats);
     }
 

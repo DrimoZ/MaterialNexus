@@ -25,7 +25,7 @@ It does not try to replace KubeJS. It provides a specialized, safe and explainab
 - logistics automation;
 - automatic balancing;
 - general-purpose scripting engine;
-- worldgen;
+- worldgen, except ore features of applied ores (ADR-026);
 - full JEI/EMI replacement.
 
 ## Main cycle

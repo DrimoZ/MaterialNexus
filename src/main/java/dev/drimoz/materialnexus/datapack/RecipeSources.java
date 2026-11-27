@@ -266,7 +266,7 @@ public final class RecipeSources {
     }
 
     /** The text of the top definition below the generated pack; empty when it cannot be read (no lower one is tried). */
-    private static Optional<String> originalText(List<Resource> stack) {
+    static Optional<String> originalText(List<Resource> stack) {
         for (int i = stack.size() - 1; i >= 0; i--) {
             Resource resource = stack.get(i);
             if (resource.sourcePackId().equals(GeneratedPack.PACK_ID)) continue;

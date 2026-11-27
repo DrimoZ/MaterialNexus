@@ -244,6 +244,29 @@ final class PendingChanges {
 
     private static String key(String material, String form) { return material + "/" + form; }
 
+    // ---- ore generation (ADR-026): global.json "ore_generation": {"*": "replace", "zinc": "remove"} ----
+
+    /** The material's ore generation as it will be after Apply: its own mode, else the one for every material, else keep. */
+    static String oreGeneration(String material) {
+        if (!(global("ore_generation") instanceof com.google.gson.JsonObject modes)) return "keep";
+        com.google.gson.JsonElement mode = modes.has(material) ? modes.get(material) : modes.get("*");
+        return mode != null && mode.isJsonPrimitive() ? mode.getAsString() : "keep";
+    }
+
+    /** keep, replace, remove, keep...; a mode equal to the one for every material is not written for the material. */
+    static void cycleOreGeneration(String material) {
+        com.google.gson.JsonObject modes = global("ore_generation") instanceof com.google.gson.JsonObject o ? o.deepCopy() : new com.google.gson.JsonObject();
+        String next = switch (oreGeneration(material)) {
+            case "keep" -> "replace";
+            case "replace" -> "remove";
+            default -> "keep";
+        };
+        String all = modes.get("*") instanceof com.google.gson.JsonPrimitive p ? p.getAsString() : "keep";
+        if (next.equals(all)) modes.remove(material);
+        else modes.addProperty(material, next);
+        setGlobal("ore_generation", modes);
+    }
+
     // ---- tag edits (MNX-079): global.json "tag_edits": {"tin/ingot": {"add": [...], "remove": [...]}} ----
 
     private static boolean tagListed(String material, String form, String list, ResourceLocation item) {
