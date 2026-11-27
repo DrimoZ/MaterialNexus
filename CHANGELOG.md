@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.0
+
+First stable release.
+
+- Ore generation can follow a unified ore. On an ore form, **Generation** is keep (the default: the world is untouched, mined ores are still converted), replace (the other mods' ores generate as the kept one, the same amount of ore) or remove (they stop generating, less ore); `ore_generation` in `global.json` sets it for every material (`*`) or one. The generated pack rewrites the worldgen feature files, or removes their features with a biome modifier: it takes effect at the next world load, in new chunks, and the review lists each feature, and the ores a mod generates by code, which it cannot reach. Checked in game with Modern Industrialization tin generating as Mekanism tin, and Oritech and Immersive Engineering nickel removed.
+- A generated feature that names a block the game does not have (the kept ore's mod removed after Apply) is dropped before the world loads, instead of stopping it from loading.
+- The generated pack is a known pack, so a world using its ore features is not flagged "Experimental Settings".
+
 ## 0.5.0
 
 - Recipe formats shipped for the NeoForge 1.21.1 mods that have recipe types of their own: Tensura, Extended AE, Energized Power (all its machines), Ars Nouveau, Productive Metalworks, and the missing Mekanism painting and Modern Industrialization quarry and coke oven types. Chosen from the 295 most downloaded technology, magic and equipment mods for 1.21.1; a format only acts where its mod is installed.
