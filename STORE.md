@@ -115,7 +115,7 @@ needs operator rights (permission level 2).
   metal press, nine ingots make a block. Missing machine recipes are written by copying one the
   pack already has, and checked by the game before they are kept.
 - **Missing forms can be created**: a netherite rod, a tin gear. The new item takes the
-  material's colour.
+  material's colour. _(Items by [Koynax\_](https://www.curseforge.com/members/koynax_/projects))_
 
 ![Items it can create](https://raw.githubusercontent.com/DrimoZ/MaterialNexus/main/docs/store-art/items_created.png)
 
@@ -147,7 +147,7 @@ that replaces or switches off a recipe or edits a form's tag, and the review war
 
 | | |
 |---|---|
-| Loader | Forge |
+| Loader | NeoForge or Forge |
 | [JEI](https://www.curseforge.com/minecraft/mc-mods/jei) *(optional)* | alternatives hidden once unified |
 | [EMI](https://www.curseforge.com/minecraft/mc-mods/emi) *(optional)* | alternatives hidden once unified |
 | [Almost Unified](https://www.curseforge.com/minecraft/mc-mods/almost-unified) *(optional)* | each job (tags, recipes, hiding) left to it unless you give it to Material Nexus: never done twice |
@@ -211,8 +211,8 @@ not lift them into another project.
 - [ ] Gallery (850 px wide at most): `screen_material.png`, `screen_inspector.png`, `screen_matrix.png`,
       `screen_priority.png`, `screen_preview.png`, `screen_process.png`. The wider ones (`screen_home.png`,
       `screen_triage.png`, `screen_recipes.png`...) are for the description only.
-- [ ] Paste the description (new since the last release: ore generation follows the unified ore; first stable release).
-- [ ] Upload the jar from `gradlew build` (`build/libs`), release type **Release**,
+- [x] Paste the description (new since the last release: ore generation follows the unified ore; first stable release).
+- [x] Upload the jar from `gradlew build` (`build/libs`), release type **Release**,
       loader Forge, with the `## 1.0.0` section of `CHANGELOG.md`.
-- [ ] Optional dependencies: JEI, EMI, Almost Unified, KubeJS.
-- [ ] Tag `v1.0.0+1.20.1`.
+- [x] Optional dependencies: JEI, EMI, Almost Unified, KubeJS.
+- [x] Tag `v1.0.0+1.20.1`.
