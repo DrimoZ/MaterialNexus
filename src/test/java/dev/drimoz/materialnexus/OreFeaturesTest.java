@@ -79,6 +79,28 @@ class OreFeaturesTest {
     }
 
     @Test
+    void featuresNamingWhatTheGameLacksAreDroppedBeforeLoading(@org.junit.jupiter.api.io.TempDir java.nio.file.Path pack) throws Exception {
+        var replaced = OreFeatures.plan(List.of(configured("modx:ore_zinc", ALT.toString())), swaps(OreGeneration.Mode.REPLACE), f -> true);
+        var removed = OreFeatures.plan(List.of(configured("modx:ore_zinc", ALT.toString()), placed("modx:ore_zinc", "modx:ore_zinc"),
+                configured("mody:ore_zinc", ALT.toString()), placed("mody:ore_zinc", "mody:ore_zinc")), swaps(OreGeneration.Mode.REMOVE), f -> true);
+        for (var files : List.of(replaced.files(), removed.files())) {
+            for (var e : files.entrySet()) {
+                var file = pack.resolve(e.getKey());
+                java.nio.file.Files.createDirectories(file.getParent());
+                java.nio.file.Files.writeString(file, e.getValue().toString());
+            }
+        }
+        // The kept ore's mod (create) and mody are gone.
+        var changed = OreFeatures.pruneStale(pack, id -> !id.getNamespace().equals("create"), ns -> !ns.equals("mody"));
+
+        assertEquals(2, changed.size(), changed.toString());
+        assertFalse(java.nio.file.Files.exists(pack.resolve("data/modx/worldgen/configured_feature/ore_zinc.json")), "the pack's own feature applies again");
+        var modifier = JsonParser.parseString(java.nio.file.Files.readString(pack.resolve("data/materialnexus/neoforge/biome_modifier/ore_generation.json")));
+        assertEquals("[\"modx:ore_zinc\"]", modifier.getAsJsonObject().getAsJsonArray("features").toString());
+        assertTrue(OreFeatures.pruneStale(pack, id -> !id.getNamespace().equals("create"), ns -> !ns.equals("mody")).isEmpty(), "a second pass changes nothing");
+    }
+
+    @Test
     void anOreNoFileNamesIsListedAndBadModesFail() {
         var content = OreFeatures.plan(List.of(configured("minecraft:ore_iron", "minecraft:iron_ore")), swaps(OreGeneration.Mode.REPLACE), f -> true);
         assertEquals(List.of(OreFeatures.NOT_FOUND), content.effects().stream().map(e -> e.kind()).toList());
