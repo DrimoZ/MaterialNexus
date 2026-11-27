@@ -36,7 +36,8 @@ config/materialnexus/
   "almost_unified": { "tags": "mnx", "output_rewrite": "au", "recipe_disable": "au", "viewer_hiding": "au" },
   "add_missing_tags": true,
   "tag_edits": { "tin/ingot": { "add": ["modx:tin_bar"], "remove": ["mody:tin_ingot"] } },
-  "disabled_recipes": ["mekanism:processing/tin/ingot/from_dust_smelting"]
+  "disabled_recipes": ["mekanism:processing/tin/ingot/from_dust_smelting"],
+  "ore_generation": { "*": "replace", "zinc": "remove" }
 }
 ```
 
@@ -52,6 +53,7 @@ config/materialnexus/
 | `almost_unified` | which domains Material Nexus handles when Almost Unified is installed ([Compatibility](Compatibility#almost-unified)) |
 | `add_missing_tags` | items known as a form by name pattern or alias get its convention tag on Apply, where the pack uses that tag ([FAQ](FAQ)) |
 | `tag_edits` | items put in (`add`) or taken out of (`remove`) a form's convention tag, per `material/form` ([The Screen](The-Screen)) |
+| `ore_generation` | what world generation does with the other ores once a material's ore is unified: `keep` (default), `replace` (they generate as the kept ore) or `remove`; `*` for every material, a material id for one ([The Screen](The-Screen#forms)) |
 
 Every field is optional.
 
