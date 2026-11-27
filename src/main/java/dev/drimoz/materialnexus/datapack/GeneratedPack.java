@@ -184,7 +184,16 @@ public final class GeneratedPack {
         // Required, at the top of the pack list, not pinned there (1.21: PackSelectionConfig(true, TOP, false)).
         Pack pack = Pack.readMetaAndCreate(id, Component.translatable("materialnexus.pack.generated"), true,
                 name -> new PathPackResources(name, dir, true), type, Pack.Position.TOP, PackSource.BUILT_IN);
-        if (pack != null) event.addRepositorySource(consumer -> consumer.accept(pack));
+        if (pack != null) event.addRepositorySource(consumer -> {
+            if (id.equals(PACK_ID)) {
+                // ADR-026: no generated feature may name a block or feature this game lacks, or the world would not load.
+                for (String stale : OreFeatures.pruneStale(dir, net.minecraft.core.registries.BuiltInRegistries.BLOCK::containsKey,
+                        ns -> ns.equals("minecraft") || net.minecraftforge.fml.ModList.get().isLoaded(ns))) {
+                    LOGGER.warn("Material Nexus dropped {} from the generated pack: it names a block or feature this game does not have (apply again)", stale);
+                }
+            }
+            consumer.accept(pack);
+        });
     }
 
     /**
