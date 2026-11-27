@@ -421,10 +421,20 @@ final class DetailTable {
         int bx = action(g, font, Component.translatable("screen.materialnexus.insp.recipes"), left, bodyBottom + 6, mx, my, () -> openRecipes.accept(material, form));
         if (!readOnly && (f.source() == PolicyPrecedence.EXPLICIT_RESOURCE_OVERRIDE || f.ignoredOverride().isPresent())) {
             boolean resetting = status == Ui.Status.RESET;
-            action(g, font, Component.translatable(resetting ? "screen.materialnexus.reset.cancel" : "screen.materialnexus.insp.reset"), bx, bodyBottom + 6, mx, my, () -> {
+            bx = action(g, font, Component.translatable(resetting ? "screen.materialnexus.reset.cancel" : "screen.materialnexus.insp.reset"), bx, bodyBottom + 6, mx, my, () -> {
                 if (resetting) PendingChanges.clear(material, form);
                 else PendingChanges.set(material, form, CanonicalChange.RESET);
             });
+        }
+        // ADR-026: what ore generation does once this material's ore is applied.
+        if (!readOnly && dev.drimoz.materialnexus.datapack.OreFeatures.isOre(form)) {
+            Component label = Component.translatable("screen.materialnexus.insp.ore_generation",
+                    Component.translatable("materialnexus.ore_generation." + PendingChanges.oreGeneration(material)));
+            int bw = font.width(label) + 12;
+            int by = bodyBottom + 6;
+            Ui.button(g, font, label, bx, by, bw, 16, false, mx >= bx && mx < bx + bw && my >= by && my < by + 16, true);
+            inspectorHits.add(bx, by, bw, 16, () -> PendingChanges.cycleOreGeneration(material), null,
+                    List.of(Component.translatable("screen.materialnexus.insp.ore_generation.tooltip")));
         }
     }
 

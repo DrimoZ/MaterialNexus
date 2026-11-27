@@ -33,7 +33,8 @@ final class ReviewDrawer {
     private static final int FOOT = 28;
     /** Effect kinds in reading order; unknown kinds go last under their own name. */
     private static final List<String> ORDER = List.of("script_conflict", "recipe_disable", "process_disable", "recipe_unsupported", "process_unsupported",
-            "recipe_invalid", "data_invalid", "almost_unified", "tag_add", "tag_remove", "item_conversion", "conversion_recipe", "recipe_rewrite", "recipe_by_keys",
+            "recipe_invalid", "ore_feature_invalid", "ore_feature_left", "ore_feature_not_found", "data_invalid", "almost_unified", "tag_add", "tag_remove",
+            "item_conversion", "ore_feature_replace", "ore_feature_remove", "conversion_recipe", "recipe_rewrite", "recipe_by_keys",
             "process_recipe", "item_create", "data_edit", "data_reset");
 
     private record Change(Component text, int depth, boolean group, Runnable discard) { }
@@ -79,7 +80,8 @@ final class ReviewDrawer {
         byKind.keySet().stream().filter(k -> !ORDER.contains(k)).forEach(kinds::add);
         List<Group> out = new ArrayList<>();
         for (String kind : kinds) {
-            int level = kind.endsWith("disable") ? 2 : kind.endsWith("unsupported") || kind.endsWith("invalid") || kind.endsWith("conflict") || kind.equals("almost_unified") ? 1 : 0;
+            int level = kind.endsWith("disable") ? 2 : kind.endsWith("unsupported") || kind.endsWith("invalid") || kind.endsWith("conflict") || kind.equals("almost_unified")
+                    || kind.equals("ore_feature_left") || kind.equals("ore_feature_not_found") ? 1 : 0;
             out.add(new Group(kind, level, byKind.get(kind)));
         }
         if (!payload.removed().isEmpty()) out.add(new Group("removed", -1, payload.removed().stream().map(Describe::describe).toList()));

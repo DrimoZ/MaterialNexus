@@ -551,4 +551,19 @@ public final class MaterialNexusGameTests {
         helper.assertFalse(MaterialsCommand.tryOpen(player), "non-operator must be refused");
         helper.succeed();
     }
+
+    /** ADR-026: the pack's real feature files are read and the rewrite decodes; here copper ore stands for an alternative. */
+    @GameTest(template = "empty")
+    public static void oreFeaturesFollowTheKeptOre(GameTestHelper helper) {
+        var copper = net.minecraft.resources.ResourceLocation.parse("minecraft:copper_ore");
+        var swap = new dev.drimoz.materialnexus.datapack.OreFeatures.Swap(copper, copper, net.minecraft.resources.ResourceLocation.parse("minecraft:iron_ore"),
+                java.util.Set.of(), dev.drimoz.materialnexus.core.policy.OreGeneration.Mode.REPLACE);
+        var content = dev.drimoz.materialnexus.datapack.OreFeatures.plan(helper.getLevel().getServer(), java.util.Map.of(copper, swap));
+        var file = content.files().get("data/minecraft/worldgen/configured_feature/ore_copper_small.json");
+        helper.assertTrue(file != null && file.toString().contains("minecraft:iron_ore") && !file.toString().contains("\"minecraft:copper_ore\""),
+                "vanilla small copper ore should place the kept ore");
+        helper.assertTrue(content.effects().stream().noneMatch(e -> e.kind().equals(dev.drimoz.materialnexus.datapack.OreFeatures.INVALID)),
+                "every rewritten feature should decode: " + content.effects());
+        helper.succeed();
+    }
 }

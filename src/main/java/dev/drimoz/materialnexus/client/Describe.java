@@ -45,7 +45,11 @@ final class Describe {
             case "data_edit" -> Component.translatable("screen.materialnexus.effect.data_edit", e.item().getPath(), e.target().toString());
             case "data_reset" -> Component.translatable("screen.materialnexus.effect.data_reset", e.item().getPath(), e.target().toString());
             case "data_invalid" -> Component.translatable("screen.materialnexus.effect.data_invalid", e.item().getPath(), e.target().toString());
-            case PackContent.ITEM_CREATE -> Component.translatable("screen.materialnexus.effect.item_create", e.target().toString(), e.item().toString());
+            case dev.drimoz.materialnexus.datapack.OreFeatures.REPLACE, dev.drimoz.materialnexus.datapack.OreFeatures.REMOVE,
+                 dev.drimoz.materialnexus.datapack.OreFeatures.LEFT, dev.drimoz.materialnexus.datapack.OreFeatures.INVALID ->
+                    Component.translatable("screen.materialnexus.effect." + e.kind(), e.target().toString(), Names.withMod(e.item()));
+            case dev.drimoz.materialnexus.datapack.OreFeatures.NOT_FOUND -> Component.translatable("screen.materialnexus.effect." + e.kind(), Names.withMod(e.item()));
+            case PackContent.ITEM_CREATE ->Component.translatable("screen.materialnexus.effect.item_create", e.target().toString(), e.item().toString());
             case PackContent.SCRIPT_CONFLICT -> Component.translatable("screen.materialnexus.effect.script_conflict",
                     Names.withMod(e.target()), Names.withMod(e.item()));
             case PackContent.ALMOST_UNIFIED -> Component.translatable("screen.materialnexus.effect.almost_unified",
