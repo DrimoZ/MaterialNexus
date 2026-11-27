@@ -183,7 +183,11 @@ public final class GeneratedPack {
     }
 
     private static void add(AddPackFindersEvent event, String id, Path dir, PackType type) {
-        var info = new PackLocationInfo(id, Component.translatable("materialnexus.pack.generated"), PackSource.BUILT_IN, Optional.empty());
+        // A known pack: its registry entries (ore features, biome modifier: ADR-026) are stable, so a world using them is not
+        // flagged "Experimental Settings". None of them is a synced registry, so the client never reads them from its own copy.
+        var known = new net.minecraft.server.packs.repository.KnownPack("materialnexus", id, net.neoforged.fml.ModList.get()
+                .getModContainerById("materialnexus").map(c -> c.getModInfo().getVersion().toString()).orElse("0"));
+        var info = new PackLocationInfo(id, Component.translatable("materialnexus.pack.generated"), PackSource.BUILT_IN, Optional.of(known));
         Pack pack = Pack.readMetaAndCreate(info, new PathPackResources.PathResourcesSupplier(dir), type,
                 new PackSelectionConfig(true, Pack.Position.TOP, false));
         if (pack != null) event.addRepositorySource(consumer -> consumer.accept(pack));
