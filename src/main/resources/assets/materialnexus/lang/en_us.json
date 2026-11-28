@@ -478,6 +478,7 @@
   "screen.materialnexus.recipes.no_viewer": "Install JEI or EMI to see the recipe drawn here.",
   "screen.materialnexus.recipes.not_loaded": "This recipe is disabled, so the game no longer loads it and %s cannot draw it. This list is the only place it appears.",
   "screen.materialnexus.recipes.not_drawable": "%s has no layout for this recipe here.",
+  "screen.materialnexus.recipes.click_open": "Click to open in %s",
   "screen.materialnexus.recipes.open": "Open in %s",
   "screen.materialnexus.recipes.remove": "Remove this recipe",
   "screen.materialnexus.recipes.restore": "Put this recipe back",
