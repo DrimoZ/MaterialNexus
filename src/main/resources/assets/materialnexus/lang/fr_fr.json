@@ -478,6 +478,7 @@
   "screen.materialnexus.recipes.no_viewer": "Installez JEI ou EMI pour voir la recette dessinée ici.",
   "screen.materialnexus.recipes.not_loaded": "Cette recette est désactivée : le jeu ne la charge plus et %s ne peut pas la dessiner. Cette liste est le seul endroit où elle apparaît.",
   "screen.materialnexus.recipes.not_drawable": "%s n’a pas de dessin pour cette recette ici.",
+  "screen.materialnexus.recipes.click_open": "Cliquer pour ouvrir dans %s",
   "screen.materialnexus.recipes.open": "Ouvrir dans %s",
   "screen.materialnexus.recipes.remove": "Retirer cette recette",
   "screen.materialnexus.recipes.restore": "Remettre cette recette",
