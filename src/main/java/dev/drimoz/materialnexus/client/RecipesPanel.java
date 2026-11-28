@@ -160,7 +160,12 @@ final class RecipesPanel {
                     }
                     // The selected row is already drawn in the inspector.
                     if (hover && !(wide && row == selected)) hovered = row;
-                    if (inList) hits.add(x, ry, tw - 6, Theme.ROW_ITEM, () -> selected = row, null, List.of(Component.literal(row.recipe().toString()).withStyle(s -> s.withColor(Theme.TIP_FAINT))));
+                    // MNX-148: too narrow for the inspector, a click opens the viewer, or the recipe's items stay unreadable.
+                    if (inList) hits.add(x, ry, tw - 6, Theme.ROW_ITEM, () -> {
+                        selected = row;
+                        RecipeViewer viewer = RecipeViewer.Slot.current;
+                        if (!wide && viewer != null) viewer.open(row.output());
+                    }, null, List.of(Component.literal(row.recipe().toString()).withStyle(s -> s.withColor(Theme.TIP_FAINT))));
                 }
                 ry += Theme.ROW_ITEM;
             }
@@ -176,7 +181,11 @@ final class RecipesPanel {
         }
         if (wide && selected != null) inspector(g, font, selected, x + tw + 12, top, iw, bottom - top, mx, my);
         // MNX-088: the hovered recipe next to the pointer; without a viewer, its id as a tooltip.
-        if (hovered == null || !RecipeHover.draw(g, font, hovered.recipe(), dev.drimoz.materialnexus.client.ui.ScreenSettings.get().showIds() ? Component.literal(hovered.recipe().toString()) : null, mx, my)) hits.tooltip(g, font, mx, my);
+        // MNX-148: without the inspector, the box says a click opens the viewer.
+        RecipeViewer viewer = RecipeViewer.Slot.current;
+        Component caption = !wide && viewer != null ? tr("click_open", viewer.name())
+                : hovered != null && dev.drimoz.materialnexus.client.ui.ScreenSettings.get().showIds() ? Component.literal(hovered.recipe().toString()) : null;
+        if (hovered == null || !RecipeHover.draw(g, font, hovered.recipe(), caption, mx, my)) hits.tooltip(g, font, mx, my);
     }
 
     /** The item this form keeps, as it will be after Apply. */
