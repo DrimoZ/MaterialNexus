@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.0.1 (Minecraft 26.1.2)
+
+The screen on smaller displays: below its full width (a 1080p screen at GUI scale 3, or 1366x768 at scale 2), the
+recipes could be seen but not read, and some settings could not be reached. Reported by Koynax_.
+
+- In the Recipes tab, a click on a recipe opens it in JEI or EMI when the screen is too narrow for the inspector; the
+  box next to the pointer says so.
+- "Open in JEI" and that click show the one recipe, in its machine's category, instead of every recipe of the item it
+  makes.
+- R and U (JEI), or EMI's keys, work on every item of the screen: tables, lists, the inspector, the sorting cards.
+- The Overview and the Settings scroll. On a short screen the mod priority is shown whole (it was cut to its title),
+  and the last settings no longer run under the bottom bar.
+- A sentence too long for its line ends in "..." and shows whole under the pointer; the material list filters are no
+  longer cut ("To deci").
+
 ## 1.0.0 (Minecraft 26.1.2)
 
 First stable build for Minecraft 26.1.2 and NeoForge 26.1.2.
