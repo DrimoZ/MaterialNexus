@@ -319,7 +319,7 @@ final class DataPanel {
         }
         g.fill(x + 8, ty + 16, x + w - 8, ty + 17, Theme.BORDER);
         Component intro = Component.translatable(untagged ? "screen.materialnexus.data.untagged_intro" : "screen.materialnexus.data.intro");
-        g.drawString(font, font.plainSubstrByWidth(intro.getString(), w - 24), x + 12, y + 44, Theme.MUTED, false);
+        Ui.line(g, font, hits, intro, x + 12, y + 44, w - 24, Theme.MUTED);
         if (list == null) {
             g.drawString(font, Component.translatable("screen.materialnexus.process.loading"), x + 12, y + 64, Theme.MUTED, false);
             return;
