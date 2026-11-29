@@ -42,10 +42,22 @@ final class Ui {
     static final class Hits {
         private final List<Hit> hits = new ArrayList<>();
 
-        void clear() { hits.clear(); }
+        private int clipTop = Integer.MIN_VALUE, clipBottom = Integer.MAX_VALUE;
+
+        void clear() {
+            hits.clear();
+            clip(Integer.MIN_VALUE, Integer.MAX_VALUE);
+        }
+
+        /** MNX-149: areas added from now on are cut to these rows, so what a scrolled page hides cannot be clicked. */
+        void clip(int top, int bottom) {
+            clipTop = top;
+            clipBottom = bottom;
+        }
 
         void add(int x, int y, int w, int h, Runnable left, Runnable right, List<Component> tooltip) {
-            hits.add(new Hit(x, y, w, h, left, right, tooltip));
+            int top = Math.max(y, clipTop), bottom = (int) Math.min((long) y + h, clipBottom);
+            if (bottom > top) hits.add(new Hit(x, top, w, bottom - top, left, right, tooltip));
         }
 
         boolean click(double mx, double my, int button) {
@@ -70,6 +82,21 @@ final class Ui {
     }
 
     private Ui() { }
+
+    /**
+     * MNX-149: a sentence on one line of {@code w}; when it does not fit it ends in "…" and the whole sentence shows
+     * under the pointer, rather than being cut mid-word with nothing to read the rest.
+     */
+    static void line(GuiGraphics g, Font font, Hits hits, Component text, int x, int y, int w, int color) {
+        String s = text.getString();
+        if (font.width(s) <= w) {
+            g.drawString(font, s, x, y, color, false);
+            return;
+        }
+        g.drawString(font, font.plainSubstrByWidth(s, w - font.width("…")) + "…", x, y, color, false);
+        hits.add(x, y - 2, w, 12, null, null, font.getSplitter().splitLines(s, 240, net.minecraft.network.chat.Style.EMPTY).stream()
+                .map(t -> (Component) Component.literal(t.getString())).toList());
+    }
 
     /** A label in {@code color} on that colour mixed into the background, with a full-colour edge; returns its width. */
     static int pill(GuiGraphics g, Font font, Component text, int x, int y, int color) {

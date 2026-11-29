@@ -75,6 +75,8 @@ public final class NexusScreen extends Screen {
     private final MaterialSidebar list = new MaterialSidebar(this::openMaterial);
     private ReviewDrawer drawer;
     private int contentX, contentY, contentW, contentH;
+    /** MNX-149: how far the Overview or the Settings page is scrolled. */
+    private int pageScroll;
 
     /** MNX-056: the latest applies and reverts, newest first (lines of history.jsonl). */
     private final List<com.google.gson.JsonObject> history = new java.util.ArrayList<>();
@@ -106,6 +108,7 @@ public final class NexusScreen extends Screen {
 
     private void go(View next) {
         view = next;
+        pageScroll = 0;
         drawer = null;
         if (next == View.FORMS && !matrix.loaded()) PacketDistributor.sendToServer(MatrixRequest.INSTANCE);
         if (next == View.MATERIALS && page == null) requestList();
@@ -181,6 +184,7 @@ public final class NexusScreen extends Screen {
                 mouseClicked(at[0], at[1], 0);
             }
             case "mouse" -> devMouse = arg.isEmpty() ? null : java.util.Arrays.stream(arg.split(",")).mapToInt(Integer::parseInt).toArray();
+            case "scroll" -> mouseScrolled(contentX + 20, contentY + 20, 0, -Double.parseDouble(arg));
             case "material" -> openMaterial(arg);
             case "matrix" -> { form = null; go(View.FORMS); }
             case "form" -> openForm(arg);
@@ -419,14 +423,28 @@ public final class NexusScreen extends Screen {
         renderTop(g);
         renderNav(g, mx, my);
         switch (view) {
-            case HOME -> renderHome(g, mx, my);
+            case HOME, SETTINGS -> {
+                // MNX-149: these pages scroll when the screen is too short for them (640x360 is 1080p at GUI scale 3).
+                g.enableScissor(contentX, TOP, width, height - BOTTOM);
+                hits.clip(TOP, height - BOTTOM);
+                int end = view == View.HOME ? renderHome(g, mx, my) : renderSettings(g, mx, my);
+                hits.clip(Integer.MIN_VALUE, Integer.MAX_VALUE);
+                g.disableScissor();
+                int content = end + pageScroll - contentY;
+                pageScroll = Math.clamp(pageScroll, 0, Math.max(0, content - contentH));
+                if (content > contentH) {
+                    int bar = Math.max(12, contentH * contentH / content);
+                    int at = contentY + pageScroll * (contentH - bar) / (content - contentH);
+                    g.fill(width - 4, contentY, width, contentY + contentH, Theme.RAISED);
+                    g.fill(width - 4, at, width, at + bar, Theme.CTRL);
+                }
+            }
             case MATERIALS -> renderMaterials(g, mx, my);
             case FORMS -> renderForms(g, mx, my);
             case TRIAGE -> triage.render(g, font, contentX + 16, contentY + 12, contentW - 32, contentH - 20, mx, my);
             case DATA -> data.render(g, font, mx, my);
             case PRESETS -> presets.render(g, font, contentX + 12, contentY + 10, contentW - 24, contentH - 20, mx, my);
             case SCRIPTS -> scripts.render(g, font, contentX + 12, contentY + 10, contentW - 24, contentH - 20, mx, my);
-            case SETTINGS -> renderSettings(g, mx, my);
             case SHORTCUTS -> renderShortcuts(g);
         }
         renderBottom(g, mx, my);
@@ -629,15 +647,20 @@ public final class NexusScreen extends Screen {
     }
 
     /** MNX-094: the player's own settings of this screen; they change nothing in the pack and apply at once. */
-    private void renderSettings(GuiGraphics g, int mx, int my) {
+    private int renderSettings(GuiGraphics g, int mx, int my) {
         int x = contentX + 24;
-        int y = contentY + 12;
+        int y = contentY + 12 - pageScroll;
         g.drawString(font, Component.translatable("screen.materialnexus.settings.title"), x, y, Theme.TEXT, false);
         g.drawString(font, Component.translatable("screen.materialnexus.settings.hint"), x, y + 12, Theme.MUTED, false);
         y += 36;
         g.drawString(font, Component.translatable("screen.materialnexus.settings.theme"), x, y, Theme.MUTED, false);
         y += 14;
         for (Theme theme : Theme.values()) {
+            // MNX-149: the cards go to the next line rather than past the edge.
+            if (x > contentX + 24 && x + 132 > contentX + contentW - 12) {
+                x = contentX + 24;
+                y += 66;
+            }
             boolean active = theme == Theme.current();
             boolean over = mx >= x && mx < x + 132 && my >= y && my < y + 58;
             g.fill(x, y, x + 132, y + 58, active ? Theme.SEL : over ? Theme.RAISED : Theme.SURFACE);
@@ -714,7 +737,7 @@ public final class NexusScreen extends Screen {
         ScreenSettings.Values now = ScreenSettings.get();
         y = settingToggle(g, x, y, now.showIds(), "show_ids", v -> v.withShowIds(!v.showIds()));
         y = settingToggle(g, x, y, now.openGroups(), "open_groups", v -> v.withOpenGroups(!v.openGroups()));
-        settingToggle(g, x, y, now.reopen(), "reopen", v -> v.withReopen(!v.reopen()));
+        return settingToggle(g, x, y, now.reopen(), "reopen", v -> v.withReopen(!v.reopen()));
     }
 
     private static Component tr(String key, Object... args) {
@@ -725,12 +748,12 @@ public final class NexusScreen extends Screen {
      * MNX-096, docs/22 section 6.2: where the pack stands in one sentence, the one thing to do next, three figures that
      * open the filtered list, then the mod priority and the history. What cannot be taken back sits apart, confirmed.
      */
-    private void renderHome(GuiGraphics g, int mx, int my) {
+    private int renderHome(GuiGraphics g, int mx, int my) {
         int x = contentX + 24;
-        int y = contentY + 16;
+        int y = contentY + 16 - pageScroll;
         if (totals == null) {
             g.drawString(font, tr("process.loading"), x, y, Theme.MUTED, false);
-            return;
+            return y + 10;
         }
         boolean wide = contentW >= 760;
         int lw = Math.min(640, contentW - 48 - (wide ? 364 : 0));
@@ -788,16 +811,22 @@ public final class NexusScreen extends Screen {
             y += h + 16;
         }
 
-        int dangerTop = height - BOTTOM - (readOnly ? 0 : 60);
+        // MNX-149: the page scrolls, so the mod priority is drawn whole; the history keeps the room left above the
+        // sensitive actions (at least three lines, four when the priority comes under it).
+        int dangerTop = height - BOTTOM - (readOnly ? 0 : 60) - pageScroll;
+        int end;
         if (wide) {
-            renderHistory(g, mx, my, x, y, lw, dangerTop - 8);
-            renderModPriority(g, mx, my, x + lw + 24, contentY + 16, Math.min(340, contentW - lw - 72), height - BOTTOM - 8);
+            int history = renderHistory(g, mx, my, x, y, lw, Math.max(dangerTop - 8, y + 14 + 3 * 18));
+            int priority = renderModPriority(g, mx, my, x + lw + 24, contentY + 16 - pageScroll, Math.min(340, contentW - lw - 72), Integer.MAX_VALUE / 2);
+            dangerTop = Math.max(dangerTop, history + 8);
+            end = Math.max(priority, readOnly ? history : dangerTop + 56);
         } else {
-            int mid = y + Math.max(48, (dangerTop - y) / 3);
-            renderHistory(g, mx, my, x, y, lw, mid - 8);
-            renderModPriority(g, mx, my, x, mid, lw, dangerTop - 8);
+            int history = renderHistory(g, mx, my, x, y, lw, y + 14 + 4 * 18);
+            int priority = renderModPriority(g, mx, my, x, history + 12, lw, Integer.MAX_VALUE / 2);
+            dangerTop = Math.max(dangerTop, priority + 12);
+            end = readOnly ? priority : dangerTop + 56;
         }
-        if (readOnly) return;
+        if (readOnly) return end;
 
         // What cannot be taken back: apart from the rest, in the danger colour, each behind a confirmation.
         g.fill(x, dangerTop, x + lw, dangerTop + 1, Theme.BORDER);
@@ -812,6 +841,7 @@ public final class NexusScreen extends Screen {
             PendingChanges.resetSettings();
             minecraft.setScreen(this);
         }));
+        return end;
     }
 
     private void confirm(Component title, Component hint, Runnable yes) {
@@ -859,7 +889,7 @@ public final class NexusScreen extends Screen {
      * Editing it is a pending change of the mod_priority field of global.json; Apply then unifies every form one of
      * them provides.
      */
-    private void renderModPriority(GuiGraphics g, int mx, int my, int x, int y, int w, int bottom) {
+    private int renderModPriority(GuiGraphics g, int mx, int my, int x, int y, int w, int bottom) {
         g.drawString(font, tr("priority.title").copy().withStyle(net.minecraft.ChatFormatting.BOLD), x, y, Theme.TEXT, false);
         List<String> ranked = new java.util.ArrayList<>();
         if (PendingChanges.global("mod_priority") instanceof com.google.gson.JsonArray a) a.forEach(e -> ranked.add(e.getAsString()));
@@ -908,6 +938,7 @@ public final class NexusScreen extends Screen {
             }
             ry += 18;
         }
+        return ry;
     }
 
     /** A 16 px button of a list row: an arrow or a word, at least 16 wide. */
@@ -919,12 +950,12 @@ public final class NexusScreen extends Screen {
     }
 
     /** MNX-056: one line per apply or revert, newest first, down to {@code bottom}. */
-    private void renderHistory(GuiGraphics g, int mx, int my, int x, int y, int w, int bottom) {
+    private int renderHistory(GuiGraphics g, int mx, int my, int x, int y, int w, int bottom) {
         g.drawString(font, tr("history.title").copy().withStyle(net.minecraft.ChatFormatting.BOLD), x, y, Theme.TEXT, false);
         y += 14;
         if (history.isEmpty()) {
             g.drawString(font, tr("history.none"), x, y, Theme.FAINT, false);
-            return;
+            return y + 10;
         }
         var format = java.time.format.DateTimeFormatter.ofPattern("dd/MM HH:mm").withZone(java.time.ZoneId.systemDefault());
         for (int i = 0; i < history.size() && y + 18 <= bottom; i++) {
@@ -952,6 +983,7 @@ public final class NexusScreen extends Screen {
             }
             y += 18;
         }
+        return y;
     }
 
     /** An apply (not a revert or a restore) made in the last two minutes. */
@@ -1000,10 +1032,19 @@ public final class NexusScreen extends Screen {
     private void renderMaterials(GuiGraphics g, int mx, int my) {
         int lw = listWidth();
         int fx = contentX + 8;
-        int fw = (lw - 16) / 3;
-        for (int value : new int[] {NexusQueries.ALL, NexusQueries.TO_DECIDE, NexusQueries.UNIFIED}) {
-            String key = value == NexusQueries.TO_DECIDE ? "todo" : value == NexusQueries.UNIFIED ? "unified" : "all";
-            Component label = Component.translatable("screen.materialnexus.filter." + key);
+        // MNX-149: each tab as wide as its word, the room left shared, so "To decide" is not cut on a narrow list.
+        int[] values = {NexusQueries.ALL, NexusQueries.TO_DECIDE, NexusQueries.UNIFIED};
+        Component[] labels = new Component[3];
+        int words = 0;
+        for (int i = 0; i < 3; i++) {
+            labels[i] = Component.translatable("screen.materialnexus.filter." + (values[i] == NexusQueries.TO_DECIDE ? "todo" : values[i] == NexusQueries.UNIFIED ? "unified" : "all"));
+            words += font.width(labels[i]) + 6;
+        }
+        int extra = (lw - 16 - words) / 3;
+        for (int i = 0; i < 3; i++) {
+            int value = values[i];
+            Component label = labels[i];
+            int fw = extra >= 0 ? font.width(label) + 6 + extra : (lw - 16) / 3;
             boolean active = filter == value;
             String text = font.plainSubstrByWidth(label.getString(), fw - 4);
             g.fill(fx, contentY + 5, fx + fw, contentY + 5 + Theme.CONTROL, active ? Theme.SEL : Theme.RAISED);
@@ -1182,6 +1223,10 @@ public final class NexusScreen extends Screen {
         }
         if (view == View.FORMS && form == null && mx >= contentX) {
             matrix.scroll(scrollY);
+            return true;
+        }
+        if ((view == View.HOME || view == View.SETTINGS) && mx >= contentX) {
+            pageScroll -= (int) (scrollY * 24);
             return true;
         }
         if (my >= contentY + 44 && detail != null && mx >= contentX + (view == View.MATERIALS ? listWidth() : 0)) {
