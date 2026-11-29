@@ -101,6 +101,9 @@ public final class UiShots {
             new Step(60, "open", "", ""),
             new Step(100, "priority", "", ""),
             new Step(110, "", "", "mnx_1_home"),
+            // MNX-149: the Overview and the Settings scrolled, for the short screens (640x360) where they do not fit.
+            new Step(111, "scroll", "20", ""),
+            new Step(113, "", "", "mnx_21_home_scrolled"),
             new Step(115, "material", "copper", ""),
             // The material detail reads the recipes of the pack first: a few seconds on the dev pack.
             new Step(330, "", "", "mnx_2_material"),
@@ -135,6 +138,8 @@ public final class UiShots {
             new Step(1440, "", "", "mnx_12_scripts"),
             new Step(1445, "settings", "", ""),
             new Step(1460, "", "", "mnx_13_settings"),
+            new Step(1461, "scroll", "20", ""),
+            new Step(1464, "", "", "mnx_22_settings_scrolled"),
             new Step(1466, "material", "copper", ""),
             new Step(1560, "recipes", "ingot", ""),
             new Step(1660, "", "", "mnx_14_recipes"),
