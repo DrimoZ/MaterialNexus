@@ -200,7 +200,7 @@ final class ReviewDrawer {
             if (preview != null) {
                 long disabled = preview.added().stream().filter(e -> e.kind().endsWith("disable")).count();
                 Component summary = Component.translatable("screen.materialnexus.review.summary", preview.added().size(), disabled);
-                g.drawString(font, font.plainSubstrByWidth(summary.getString(), right - aw - cw - 20 - x - 12), x + 12, by + 5, Theme.MUTED, false);
+                Ui.line(g, font, hits, summary, x + 12, by + 5, right - aw - cw - 20 - x - 12, Theme.MUTED);
             }
         } else {
             Component next = Component.translatable("screen.materialnexus.review.see_effects");
