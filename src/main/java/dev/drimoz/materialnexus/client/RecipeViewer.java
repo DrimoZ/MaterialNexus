@@ -34,6 +34,33 @@ public interface RecipeViewer {
         default boolean framed() { return false; }
     }
 
+    /**
+     * MNX-150: what a viewer asks of the screen: the item drawn under the pointer, so its R (recipes) and U (uses) keys
+     * work on the icons of the Material Nexus screen as they do in an inventory. Filled while the screen draws.
+     */
+    final class Under {
+        /** An item drawn this frame, in GUI pixels. */
+        public record Item(ResourceLocation id, int x, int y, int size) { }
+
+        private static final java.util.List<Item> DRAWN = new java.util.ArrayList<>();
+
+        private Under() { }
+
+        static void clear() { DRAWN.clear(); }
+
+        static void add(ResourceLocation id, int x, int y, int size) { DRAWN.add(new Item(id, x, y, size)); }
+
+        /** The item on top at this point of the open Material Nexus screen, if any. */
+        public static Optional<Item> at(double x, double y) {
+            if (!(net.minecraft.client.Minecraft.getInstance().screen instanceof NexusScreen)) return Optional.empty();
+            for (int i = DRAWN.size() - 1; i >= 0; i--) {
+                Item item = DRAWN.get(i);
+                if (x >= item.x() && x < item.x() + item.size() && y >= item.y() && y < item.y() + item.size()) return Optional.of(item);
+            }
+            return Optional.empty();
+        }
+    }
+
     /** "JEI", "EMI". */
     String name();
 
@@ -42,4 +69,7 @@ public interface RecipeViewer {
 
     /** Opens the viewer on the recipes that make {@code item}. */
     void open(ResourceLocation item);
+
+    /** MNX-150: opens the viewer on this one recipe; on the recipes of {@code item} when it cannot show that recipe alone. */
+    default void openRecipe(ResourceLocation recipe, ResourceLocation item) { open(item); }
 }
