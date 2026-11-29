@@ -408,6 +408,7 @@ public final class NexusScreen extends Screen {
 
     private void draw(GuiGraphics g, int pointerX, int pointerY, float partialTick) {
         hits.clear();
+        RecipeViewer.Under.clear();
         // MNX-119: what lies under the drawer gets no pointer while it is over the drawer, so no hover or tooltip of
         // a row beneath is drawn over it. The drawer itself gets the real one.
         boolean overDrawer = drawer != null && drawer.contains(pointerX, pointerY);

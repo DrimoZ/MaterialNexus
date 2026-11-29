@@ -34,6 +34,27 @@ public final class MnxJeiPlugin implements IModPlugin {
         return UID;
     }
 
+    /**
+     * MNX-150: R and U on an icon of the Material Nexus screen open JEI on that item, as they do in an inventory. The
+     * two-argument method is the one every JEI version calls (the newer one falls back to it).
+     */
+    @Override
+    public void registerGuiHandlers(mezz.jei.api.registration.IGuiHandlerRegistration registration) {
+        registration.addGlobalGuiHandler(new mezz.jei.api.gui.handlers.IGlobalGuiHandler() {
+            @Override
+            @SuppressWarnings("deprecation")
+            public java.util.Optional<mezz.jei.api.runtime.IClickableIngredient<?>> getClickableIngredientUnderMouse(double mouseX, double mouseY) {
+                if (runtime == null) return java.util.Optional.empty();
+                return RecipeViewer.Under.at(mouseX, mouseY).flatMap(under -> BuiltInRegistries.ITEM.getOptional(under.id())
+                        .flatMap(item -> runtime.getIngredientManager().createTypedIngredient(VanillaTypes.ITEM_STACK, new ItemStack(item)))
+                        .map(typed -> new mezz.jei.api.runtime.IClickableIngredient<ItemStack>() {
+                            @Override public mezz.jei.api.ingredients.ITypedIngredient<ItemStack> getTypedIngredient() { return typed; }
+                            @Override public net.minecraft.client.renderer.Rect2i getArea() { return new net.minecraft.client.renderer.Rect2i(under.x(), under.y(), under.size(), under.size()); }
+                        }));
+            }
+        });
+    }
+
     @Override
     public void onRuntimeAvailable(IJeiRuntime jeiRuntime) {
         runtime = jeiRuntime;
@@ -107,13 +128,9 @@ public final class MnxJeiPlugin implements IModPlugin {
         private <T> java.util.Optional<Layout> in(mezz.jei.api.recipe.category.IRecipeCategory<T> category, net.minecraft.world.item.crafting.Recipe<?> holder,
                                                   mezz.jei.api.recipe.IFocusGroup focus) {
             try {
-                Class<? extends T> type = category.getRecipeType().getRecipeClass();
-                Object candidate = type.isInstance(holder) ? holder : null;
-                if (candidate == null) return java.util.Optional.empty();
-                T recipe = type.cast(candidate);
-                var manager = runtime.getRecipeManager();
-                if (manager.createRecipeLookup(category.getRecipeType()).get().noneMatch(r -> r == recipe || r.equals(recipe))) return java.util.Optional.empty();
-                return manager.createRecipeLayoutDrawable(category, recipe, focus).map(drawable -> new Layout() {
+                T recipe = registered(category, holder);
+                if (recipe == null) return java.util.Optional.empty();
+                return runtime.getRecipeManager().createRecipeLayoutDrawable(category, recipe, focus).map(drawable -> new Layout() {
                     @Override public int width() { return drawable.getRect().getWidth(); }
                     @Override public int height() { return drawable.getRect().getHeight(); }
                     @Override public net.minecraft.network.chat.Component title() { return category.getTitle(); }
@@ -129,6 +146,39 @@ public final class MnxJeiPlugin implements IModPlugin {
             } catch (RuntimeException e) {
                 // A category that cannot lay this recipe out is simply not the one.
                 return java.util.Optional.empty();
+            }
+        }
+
+        /** The recipe as this category registered it (the holder or the recipe itself), or null when it is not one of its. */
+        private <T> T registered(mezz.jei.api.recipe.category.IRecipeCategory<T> category, net.minecraft.world.item.crafting.Recipe<?> holder) {
+            Class<? extends T> type = category.getRecipeType().getRecipeClass();
+            Object candidate = type.isInstance(holder) ? holder : null;
+            if (candidate == null) return null;
+            T recipe = type.cast(candidate);
+            return runtime.getRecipeManager().createRecipeLookup(category.getRecipeType()).get().anyMatch(r -> r == recipe || r.equals(recipe)) ? recipe : null;
+        }
+
+        /** MNX-150: JEI on this one recipe, in the category that holds it, rather than on every recipe of its output. */
+        @Override
+        public void openRecipe(ResourceLocation id, ResourceLocation item) {
+            var level = net.minecraft.client.Minecraft.getInstance().level;
+            var holder = level == null ? java.util.Optional.<net.minecraft.world.item.crafting.Recipe<?>>empty() : level.getRecipeManager().byKey(id);
+            if (holder.isPresent()) {
+                for (mezz.jei.api.recipe.category.IRecipeCategory<?> category : runtime.getRecipeManager().createRecipeCategoryLookup().get().toList()) {
+                    if (show(category, holder.get())) return;
+                }
+            }
+            open(item);
+        }
+
+        private <T> boolean show(mezz.jei.api.recipe.category.IRecipeCategory<T> category, net.minecraft.world.item.crafting.Recipe<?> holder) {
+            try {
+                T recipe = registered(category, holder);
+                if (recipe == null) return false;
+                runtime.getRecipesGui().showRecipes(category, List.of(recipe), List.of());
+                return true;
+            } catch (RuntimeException e) {
+                return false;
             }
         }
 

@@ -174,6 +174,9 @@ final class Ui {
         if (outline != 0) g.fill(x - 1, y - 1, x + 19, y + 19, outline);
         g.fill(x, y, x + 18, y + 18, Theme.WELL);
         g.renderItem(Names.stack(item), x + 1, y + 1);
+        // MNX-150: so JEI's and EMI's R and U keys find it.
+        // ponytail: 1.20.1 GuiGraphics cannot read its scissor, so an icon scrolled under a bar still answers R; clip it if that matters.
+        RecipeViewer.Under.add(item, x, y, 18);
         if (dim) g.fill(x, y, x + 18, y + 18, Theme.BG & 0x00FFFFFF | 0x99000000);
     }
 }
