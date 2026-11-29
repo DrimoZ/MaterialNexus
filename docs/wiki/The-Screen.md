@@ -96,7 +96,8 @@ a variant, left alone**.
 The recipe itself is drawn by your recipe viewer, JEI or EMI: in the inspector for the selected
 row, and next to the pointer when you hover another one. Machine names are the viewer's. For a
 recipe whose result changes, the replaced item is struck through next to the kept one. **Open in
-JEI / EMI** shows the item's recipes in the viewer. Without a viewer the list stays, without the
+JEI / EMI** shows that recipe in the viewer; on a screen too narrow for the inspector (1080p at GUI
+scale 3), a click on the row does it. R and U, or EMI's keys, work on every item of the screen. Without a viewer the list stays, without the
 drawing. A disabled recipe is no longer loaded by the game: this list is the only place it appears.
 
 The bin at the end of a row, or **Remove this recipe** at the bottom right of the inspector, switches a recipe off.
