@@ -101,7 +101,7 @@ needs operator rights (permission level 2).
   Electrodynamics and more) and only act where the mod is installed. A recipe it still cannot read is
   named, never guessed: add a one-file recipe format, or `skip` the type.
 - **Recipes drawn by JEI or EMI** inside the screen, grouped by what applying does to them; hover a
-  recipe or a machine route to see it.
+  recipe or a machine route to see it, click it or press R or U on any item to open it in the viewer.
 - **Remove a recipe** with the bin on its row: it waits for the review like every choice, and one
   click puts it back.
 
@@ -201,18 +201,18 @@ not lift them into another project.
 <!-- End of the pasted description. -->
 
 
-## Release checklist: 1.0.0
+## Release checklist: 1.0.1
 
-- [x] `forge-1.20.1` green: `./gradlew test`, `./gradlew runGameTestServer`, `./gradlew runGameTestServer -Pvanilla`
+- [ ] `forge-1.20.1` green: `./gradlew test`, `./gradlew runGameTestServer`, `./gradlew runGameTestServer -Pvanilla`
       (and `-Pau`, `-Pkubejs` when those parts changed).
-- [x] Project avatar: `src/main/resources/logo.png` (from `java tools/GenerateLogo.java`), unchanged since 0.2.0.
-- [x] Art: generated and pushed on `main` (MNX-122); the description loads it from GitHub.
-- [x] Wiki published from `main`'s `docs/wiki` (MNX-122).
+- [ ] Project avatar: `src/main/resources/logo.png` (from `java tools/GenerateLogo.java`), unchanged since 0.2.0.
+- [ ] Art: generated and pushed on `main` (MNX-122); the description loads it from GitHub.
+- [ ] Wiki published from `main`'s `docs/wiki` (MNX-122).
 - [ ] Gallery (850 px wide at most): `screen_material.png`, `screen_inspector.png`, `screen_matrix.png`,
       `screen_priority.png`, `screen_preview.png`, `screen_process.png`. The wider ones (`screen_home.png`,
       `screen_triage.png`, `screen_recipes.png`...) are for the description only.
-- [x] Paste the description (new since the last release: ore generation follows the unified ore; first stable release).
-- [x] Upload the jar from `gradlew build` (`build/libs`), release type **Release**,
-      loader Forge, with the `## 1.0.0` section of `CHANGELOG.md`.
-- [x] Optional dependencies: JEI, EMI, Almost Unified, KubeJS.
-- [x] Tag `v1.0.0+1.20.1`.
+- [ ] Paste the description (new since the last release: the Recipes tab bullet, opening a recipe or an item in the viewer).
+- [ ] Upload the jar from `gradlew build` (`build/libs`), release type **Release**,
+      loader Forge, with the `## 1.0.1` section of `CHANGELOG.md`.
+- [ ] Optional dependencies: JEI, EMI, Almost Unified, KubeJS.
+- [ ] Tag `v1.0.1+1.20.1`.
