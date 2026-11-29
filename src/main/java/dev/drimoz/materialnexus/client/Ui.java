@@ -174,6 +174,8 @@ final class Ui {
         if (outline != 0) g.fill(x - 1, y - 1, x + 19, y + 19, outline);
         g.fill(x, y, x + 18, y + 18, Theme.WELL);
         g.renderItem(Names.stack(item), x + 1, y + 1);
+        // MNX-150: so JEI's and EMI's R and U keys find it; one hidden by a scrolled list is not offered.
+        if (g.containsPointInScissor(x + 9, y + 9)) RecipeViewer.Under.add(item, x, y, 18);
         if (dim) g.fill(x, y, x + 18, y + 18, Theme.BG & 0x00FFFFFF | 0x99000000);
     }
 }
