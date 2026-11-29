@@ -13,7 +13,8 @@ singleplayer/LAN; dedicated servers get read-only diagnostics (ADR-013).
 The layout needs 640x360 GUI pixels. When the player's GUI scale leaves less (the default 854x480 window at Auto gives
 427x240), the screen uses the largest smaller scale that fits, and puts the player's scale back when it closes
 (MNX-075). The widths of the regions follow the GUI width (`client/ui/Regions`): rail, list, table and inspector; under
-900 px the inspector is laid over the table.
+900 px the inspector is laid over the table. Under 620 px the Recipes tab has no inspector: a click on a row opens
+the recipe in the viewer (MNX-148). The Overview and the Settings scroll when the height runs out (MNX-149).
 
 ## Shell
 
@@ -42,6 +43,9 @@ keeps it at once; right click (not the same) and Shift + right click (tag) remai
 
 Every loaded recipe making one form, grouped by what applying does to it. Material Nexus draws no recipe: the selected
 one is drawn by the installed viewer, through `client/RecipeViewer` and its adapter in `client/compat` (JEI today).
+MNX-150: the viewer opens on the one recipe (`RecipeViewer.openRecipe`), and the screen tells JEI (a global GUI handler,
+with GUI properties covering the whole screen, without which JEI ignores R and U) and EMI (a stack provider) which item
+is under the pointer (`RecipeViewer.Under`, filled as icons are drawn).
 Without a viewer the list stays, without the drawing. A disabled recipe that is applied is no longer loaded, so the
 list is the only place it appears.
 
