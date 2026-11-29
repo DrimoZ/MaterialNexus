@@ -40,6 +40,17 @@ public final class MnxJeiPlugin implements IModPlugin {
      */
     @Override
     public void registerGuiHandlers(mezz.jei.api.registration.IGuiHandlerRegistration registration) {
+        // JEI answers R and U only on a screen it has properties for. The whole screen is the GUI, so JEI keeps its
+        // ingredient list and bookmarks off it (no room beside it) and only reads the item under the pointer.
+        registration.addGuiScreenHandler(dev.drimoz.materialnexus.client.NexusScreen.class, screen -> new mezz.jei.api.gui.handlers.IGuiProperties() {
+            @Override public Class<? extends net.minecraft.client.gui.screens.Screen> screenClass() { return dev.drimoz.materialnexus.client.NexusScreen.class; }
+            @Override public int guiLeft() { return 0; }
+            @Override public int guiTop() { return 0; }
+            @Override public int guiXSize() { return screen.width; }
+            @Override public int guiYSize() { return screen.height; }
+            @Override public int screenWidth() { return screen.width; }
+            @Override public int screenHeight() { return screen.height; }
+        });
         registration.addGlobalGuiHandler(new mezz.jei.api.gui.handlers.IGlobalGuiHandler() {
             @Override
             @SuppressWarnings("deprecation")
