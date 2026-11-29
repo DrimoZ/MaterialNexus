@@ -208,6 +208,7 @@ final class TriagePanel {
         g.pose().scale(2, 2);
         g.item(Names.stack(candidate), 0, 0);
         g.pose().popMatrix();
+        RecipeViewer.Under.add(candidate, cx + 10, cy + 10, 32);
         String key = String.valueOf(i + 1);
         int kw = font.width(key) + 8;
         g.outline(cx + cw - 8 - kw, cy + 8, kw, 14, Theme.CTRL);
