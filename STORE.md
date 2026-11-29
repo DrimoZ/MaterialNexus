@@ -206,16 +206,16 @@ not lift them into another project.
 
 ## Release checklist: 1.0.1
 
-- [ ] `main` green: `./gradlew test`, `./gradlew runGameTestServer`, `./gradlew runGameTestServer -Pvanilla`
+- [x] `main` green: `./gradlew test`, `./gradlew runGameTestServer`, `./gradlew runGameTestServer -Pvanilla`
       (and `-Pau`, `-Pkubejs` when those parts changed).
-- [ ] Project avatar: `src/main/resources/logo.png` (from `java tools/GenerateLogo.java`), unchanged since 0.2.0.
+- [x] Project avatar: `src/main/resources/logo.png` (from `java tools/GenerateLogo.java`), unchanged since 0.2.0.
 - [ ] Generate the art (see the top of this file) and push it; the description loads it from GitHub.
-- [ ] Wiki published from `docs/wiki` (steps in `docs/wiki/README.md`).
+- [x] Wiki published from `docs/wiki` (steps in `docs/wiki/README.md`).
 - [ ] Gallery (850 px wide at most): `screen_material.png`, `screen_inspector.png`, `screen_matrix.png`,
       `screen_priority.png`, `screen_preview.png`, `screen_process.png`. The wider ones (`screen_home.png`,
       `screen_triage.png`, `screen_recipes.png`...) are for the description only.
 - [ ] Paste the description (new since the last release: the Recipes tab bullet, opening a recipe or an item in the viewer).
-- [ ] Upload the jar from `gradlew build` (`build/libs`), release type **Release**,
+- [x] Upload the jar from `gradlew build` (`build/libs`), release type **Release**,
       loader NeoForge, with the `## 1.0.1` section of `CHANGELOG.md`.
-- [ ] Optional dependencies: JEI, EMI, Almost Unified, KubeJS.
-- [ ] Tag `v1.0.1`.
+- [x] Optional dependencies: JEI, EMI, Almost Unified, KubeJS.
+- [x] Tag `v1.0.1`.
