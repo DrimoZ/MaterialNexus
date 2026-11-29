@@ -164,7 +164,7 @@ final class RecipesPanel {
                     if (inList) hits.add(x, ry, tw - 6, Theme.ROW_ITEM, () -> {
                         selected = row;
                         RecipeViewer viewer = RecipeViewer.Slot.current;
-                        if (!wide && viewer != null) viewer.open(row.output());
+                        if (!wide && viewer != null) viewer.openRecipe(row.recipe(), row.output());
                     }, null, List.of(Component.literal(row.recipe().toString()).withColor(Theme.TIP_FAINT)));
                 }
                 ry += Theme.ROW_ITEM;
@@ -265,7 +265,8 @@ final class RecipesPanel {
             boolean over = mx >= left && mx < left + bw && my >= by && my < by + 16;
             Ui.button(g, font, open, left, by, bw, 16, false, over, true);
             Identifier item = row.output();
-            hits.add(left, by, bw, 16, () -> viewer.open(item), null, List.of());
+            Identifier recipe = row.recipe();
+            hits.add(left, by, bw, 16, () -> viewer.openRecipe(recipe, item), null, List.of());
         }
         // MNX-117 (R10): the destructive action on the right, away from the safe one; Review and Apply confirm it.
         boolean removed = PendingChanges.recipeRemoved(row.recipe());

@@ -37,6 +37,9 @@ public final class MnxEmiPlugin implements EmiPlugin {
         // which EMI runs on its own thread.
         VIEWER.cache.clear();
         RecipeViewer.Slot.current = VIEWER;
+        // MNX-150: R and U on an icon of the Material Nexus screen open EMI on that item, as they do in an inventory.
+        registry.addGenericStackProvider((screen, x, y) -> RecipeViewer.Under.at(x, y).flatMap(under -> BuiltInRegistries.ITEM.getOptional(under.id()))
+                .map(item -> new dev.emi.emi.api.stack.EmiStackInteraction(EmiStack.of(item))).orElse(dev.emi.emi.api.stack.EmiStackInteraction.EMPTY));
         var alternatives = UnifiedItemsClient.alternatives();
         if (alternatives.isEmpty()) return;
         registry.removeEmiStacks(stack -> {
@@ -59,9 +62,7 @@ public final class MnxEmiPlugin implements EmiPlugin {
 
         private static Optional<Layout> find(Identifier id) {
             try {
-                EmiRecipe recipe = EmiApi.getRecipeManager().getRecipe(id);
-                // A mod with only a JEI plugin: EMI holds its recipes under jei:/<namespace>/<path>.
-                if (recipe == null) recipe = EmiApi.getRecipeManager().getRecipe(Identifier.fromNamespaceAndPath("jei", "/" + id.getNamespace() + "/" + id.getPath()));
+                EmiRecipe recipe = recipe(id);
                 if (recipe == null) return Optional.empty();
                 int width = recipe.getDisplayWidth();
                 int height = recipe.getDisplayHeight();
@@ -95,6 +96,20 @@ public final class MnxEmiPlugin implements EmiPlugin {
                 // EMI still loading, or a recipe it cannot lay out: listed without a drawing.
                 return Optional.empty();
             }
+        }
+
+        private static EmiRecipe recipe(Identifier id) {
+            EmiRecipe recipe = EmiApi.getRecipeManager().getRecipe(id);
+            // A mod with only a JEI plugin: EMI holds its recipes under jei:/<namespace>/<path>.
+            return recipe != null ? recipe : EmiApi.getRecipeManager().getRecipe(Identifier.fromNamespaceAndPath("jei", "/" + id.getNamespace() + "/" + id.getPath()));
+        }
+
+        /** MNX-150: EMI on this one recipe rather than on every recipe of its output. */
+        @Override
+        public void openRecipe(Identifier id, Identifier item) {
+            EmiRecipe recipe = recipe(id);
+            if (recipe != null) EmiApi.displayRecipe(recipe);
+            else open(item);
         }
 
         @Override
